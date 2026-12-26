@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BM FUN LEARN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf6ff;font-family:Arial;color:#38516c}
+header{background:#91caff;padding:30px 15px;text-align:center;border-radius:0 0 30px 30px;color:white}
+h1{margin:0;font-size:30px}
+main{max-width:650px;margin:auto;padding:16px}
+.card{background:white;padding:20px;border-radius:22px;margin:15px 0;box-shadow:0 4px 12px #b5d2e855}
+h2{color:#438bc5}
+button{border:0;border-radius:13px;padding:14px;margin:5px;background:#79baf0;color:#fff;font-weight:bold;font-size:16px;cursor:pointer}
+.option{display:block;width:100%;text-align:left;background:#e9f4ff;color:#38516c}
+input{width:100%;padding:13px;border:2px solid #cce5fa;border-radius:12px;font-size:16px}
+#game{display:none}
+#message{font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>🌈 BM FUN LEARN</h1>
+<p>Belajar Bahasa Melayu Dengan Lebih Menyeronokkan!</p>
+</header>
+<main>
+<section id="home">
+<div class="card">
+<h2>Hai, selamat datang! 👋</h2>
+<p>Masukkan nama pemain:</p>
+<input id="player" placeholder="Nama panggilan">
+<button onclick="start()">MULA BELAJAR 🚀</button>
+</div>
+<div class="card">
+<h2>🎮 Pilih permainan</h2>
+<button onclick="openGame('padan')">🧩 Padankan Gambar</button>
+<button onclick="openGame('ejaan')">✏️ Cabaran Ejaan</button>
+<button onclick="openGame('ayat')">📝 Susun Ayat</button>
+<button onclick="openGame('kuiz')">⭐ Kuiz Bahasa Melayu</button>
+</div>
+<div class="card">
+<h2>🏆 Markah Saya</h2>
+<p id="score">0 mata</p>
+</div>
+</section>
+
+<section id="game" class="card">
+<button onclick="back()">← Kembali</button>
+<h2 id="title"></h2>
+<p id="question"></p>
+<div id="options"></div>
+<p id="message"></p>
+<button id="next" onclick="next()" style="display:none">Seterusnya ➜</button>
+</section>
+</main>
+<script>
+const games={
+padan:[
+["🍎 Apakah nama gambar ini?",["Epal","Pisang","Oren"],"Epal"],
+["🐱 Apakah nama gambar ini?",["Arnab","Kucing","Ikan"],"Kucing"],
+["📚 Apakah nama gambar ini?",["Buku","Meja","Pensel"],"Buku"],
+["🌸 Apakah nama gambar ini?",["Daun","Bunga","Rumput"],"Bunga"]
+],
+ejaan:[
+["Pilih ejaan yang betul.",["Sekolah","Sekola","Skolah"],"Sekolah"],
+["Pilih ejaan yang betul.",["Kawann","Kawan","Kawen"],"Kawan"],
+["Pilih ejaan yang betul.",["Bunge","Bunga","Bonga"],"Bunga"]
+],
+ayat:[
+["Susun perkataan: makan / Ali / nasi",["Ali makan nasi","Nasi Ali makan","Makan nasi Ali"],"Ali makan nasi"],
+["Susun perkataan: membaca / buku / Siti",["Buku membaca Siti","Siti membaca buku","Membaca Siti buku"],"Siti membaca buku"],
+["Susun perkataan: bola / bermain / adik",["Adik bermain bola","Bola adik bermain","Bermain bola adik"],"Adik bermain bola"]
+],
+kuiz:[
+["Apakah lawan bagi perkataan besar?",["Kecil","Tinggi","Panjang"],"Kecil"],
+["Yang manakah kata nama?",["Berlari","Meja","Cantik"],"Meja"],
+["Apakah tanda baca bagi ayat tanya?",["Titik","Koma","Tanda soal"],"Tanda soal"]
+]
+};
+let player="Pemain",type="",index=0,points=0,answered=false;
+function start(){
+player=document.getElementById("player").value.trim()||"Pemain";
+alert("Selamat bermain, "+player+"!");
+}
+function openGame(t){
+type=t;index=0;points=0;
+document.getElementById("home").style.display="none";
+document.getElementById("game").style.display="block";
+show();
+}
+function show(){
+answered=false;
+let q=games[type][index];
+let titles={padan:"🧩 Padankan Gambar",ejaan:"✏️ Cabaran Ejaan",ayat:"📝 Susun Ayat",kuiz:"⭐ Kuiz BM"};
+document.getElementById("title").textContent=titles[type];
+document.getElementById("question").textContent=(index+1)+". "+q[0];
+document.getElementById("message").textContent="";
+document.getElementById("next").style.display="none";
+let area=document.getElementById("options");
+area.innerHTML="";
+q[1].forEach(answer=>{
+let b=document.createElement("button");
+b.className="option";
+b.textContent=answer;
+b.onclick=()=>check(answer,b);
+area.appendChild(b);
+});
+}
+function check(answer,button){
+if(answered)return;
+answered=true;
+let correct=games[type][index][2];
+if(answer===correct){
+points+=10;
+document.getElementById("message").textContent="🎉 Betul! +10 mata!";
+}else{
+document.getElementById("message").textContent="Belum tepat. Jawapan: "+correct;
+}
+document.getElementById("score").textContent=points+" mata";
+document.getElementById("next").style.display="inline-block";
+}
+function next(){
+index++;
+if(index>=games[type].length){
+document.getElementById("question").textContent="Tahniah, "+player+"! 🎊";
+document.getElementById("options").innerHTML="";
+document.getElementById("message").textContent="Markah akhir: "+points+" mata";
+document.getElementById("next").style.display="none";
+return;
+}
+show();
+}
+function back(){
+document.getElementById("game").style.display="none";
+document.getElementById("home").style.display="block";
+}
+</script>
+</body>
+</html>
